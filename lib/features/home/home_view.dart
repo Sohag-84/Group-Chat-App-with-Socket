@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:group_chat/features/group/group_view.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -8,6 +9,16 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
+  final nameController = TextEditingController();
+
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -18,10 +29,24 @@ class _HomeViewState extends State<HomeView> {
             context: context,
             builder: (context) => AlertDialog(
               title: Text("Enter your name"),
-              content: TextField(),
+              content: Form(
+                key: _formKey,
+                child: TextFormField(
+                  controller: nameController,
+                  validator: (value) {
+                    if (value == null || value.length < 3) {
+                      return "Provide a valid name";
+                    } else {
+                      return null;
+                    }
+                  },
+                ),
+              ),
               actions: [
+                //cancel button
                 TextButton(
                   onPressed: () {
+                    nameController.clear();
                     Navigator.pop(context);
                   },
                   child: Text(
@@ -29,8 +54,21 @@ class _HomeViewState extends State<HomeView> {
                     style: TextStyle(color: Colors.red, fontSize: 16),
                   ),
                 ),
+                //enter button
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    if (_formKey.currentState!.validate()) {
+                      final name = nameController.text;
+                      nameController.clear();
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => GroupView(name: name),
+                        ),
+                      );
+                    }
+                  },
                   child: Text(
                     "Enter",
                     style: TextStyle(color: Colors.orange, fontSize: 16),
