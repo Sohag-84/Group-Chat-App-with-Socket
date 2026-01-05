@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:group_chat/features/group/model/message_model.dart';
+import 'package:group_chat/features/group/widgets/other_msg_card.dart';
+import 'package:group_chat/features/group/widgets/own_msg_card.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 class GroupView extends StatefulWidget {
@@ -49,13 +51,15 @@ class _GroupViewState extends State<GroupView> {
 
       socket!.on("sendMsgServer", (msg) {
         print("message: $msg");
-        msgList.add(
-          MessageModel(
-            type: msg['type'],
-            msg: msg['msg'],
-            sender: msg['sender'],
-          ),
-        );
+        setState(() {
+          msgList.add(
+            MessageModel(
+              type: msg['type'],
+              msg: msg['msg'],
+              sender: msg['sender'],
+            ),
+          );
+        });
       });
     });
   }
@@ -67,7 +71,9 @@ class _GroupViewState extends State<GroupView> {
       sender: sender,
     );
 
-    msgList.add(messageModel);
+    setState(() {
+      msgList.add(messageModel);
+    });
 
     socket!.emit("sendMsg", {"type": "ownMsg", "msg": msg, "sender": sender});
   }
@@ -78,7 +84,17 @@ class _GroupViewState extends State<GroupView> {
       appBar: AppBar(title: Text("Anomynous Group")),
       body: Column(
         children: [
-          Expanded(child: Container()),
+          Expanded(
+            child: ListView.builder(
+              itemCount: msgList.length,
+              itemBuilder: (BuildContext context, int index) {
+                MessageModel msg = msgList[index];
+                return msg.type == "ownMsg"
+                    ? OwnMsgCard(sender: msg.sender, message: msg.msg)
+                    : OtherMsgCard(sender: msg.sender, message: msg.msg);
+              },
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
             child: Row(
