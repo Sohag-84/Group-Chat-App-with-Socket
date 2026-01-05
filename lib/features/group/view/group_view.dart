@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:group_chat/features/group/message_model.dart';
+import 'package:group_chat/features/group/model/message_model.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 class GroupView extends StatefulWidget {

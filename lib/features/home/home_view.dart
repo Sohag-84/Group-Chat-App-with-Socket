@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:group_chat/features/group/group_view.dart';
+import 'package:group_chat/features/group/view/group_view.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
