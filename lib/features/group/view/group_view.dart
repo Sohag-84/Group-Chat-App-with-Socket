@@ -7,7 +7,8 @@ import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 class GroupView extends StatefulWidget {
   final String name;
-  const GroupView({super.key, required this.name});
+  final String userId;
+  const GroupView({super.key, required this.name, required this.userId});
 
   @override
   State<GroupView> createState() => _GroupViewState();
@@ -51,15 +52,17 @@ class _GroupViewState extends State<GroupView> {
 
       socket!.on("sendMsgServer", (msg) {
         print("message: $msg");
-        setState(() {
-          msgList.add(
-            MessageModel(
-              type: msg['type'],
-              msg: msg['msg'],
-              sender: msg['sender'],
-            ),
-          );
-        });
+        if (msg['userId'] != widget.userId) {
+          setState(() {
+            msgList.add(
+              MessageModel(
+                type: msg['type'],
+                msg: msg['msg'],
+                sender: msg['sender'],
+              ),
+            );
+          });
+        }
       });
     });
   }
@@ -75,13 +78,18 @@ class _GroupViewState extends State<GroupView> {
       msgList.add(messageModel);
     });
 
-    socket!.emit("sendMsg", {"type": "ownMsg", "msg": msg, "sender": sender});
+    socket!.emit("sendMsg", {
+      "userId": widget.userId,
+      "type": "ownMsg",
+      "msg": msg,
+      "sender": sender,
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Anomynous Group")),
+      appBar: AppBar(title: Text("Anonymous Group")),
       body: Column(
         children: [
           Expanded(

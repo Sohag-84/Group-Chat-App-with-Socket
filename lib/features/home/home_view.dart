@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:group_chat/features/group/view/group_view.dart';
+import 'package:uuid/uuid.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -12,6 +13,8 @@ class _HomeViewState extends State<HomeView> {
   final nameController = TextEditingController();
 
   final _formKey = GlobalKey<FormState>();
+
+  final uuid = Uuid();
 
   @override
   void dispose() {
@@ -64,7 +67,8 @@ class _HomeViewState extends State<HomeView> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => GroupView(name: name),
+                          builder: (context) =>
+                              GroupView(name: name, userId: uuid.v1()),
                         ),
                       );
                     }
