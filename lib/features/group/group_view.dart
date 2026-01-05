@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:group_chat/features/group/message_model.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 class GroupView extends StatefulWidget {
@@ -12,12 +13,24 @@ class GroupView extends StatefulWidget {
 
 class _GroupViewState extends State<GroupView> {
   IO.Socket? socket;
+  final messageController = TextEditingController();
+
+  List<MessageModel> msgList = [];
 
   @override
   void initState() {
     super.initState();
     connect();
   }
+
+  @override
+  void dispose() {
+    messageController.dispose();
+    super.dispose();
+  }
+
+  //1.emit means send message
+  //2.on means received message
 
   void connect() {
     socket = IO.io(
@@ -33,7 +46,30 @@ class _GroupViewState extends State<GroupView> {
 
     socket!.onConnect((_) {
       print("App is connected with socket");
+
+      socket!.on("sendMsgServer", (msg) {
+        print("message: $msg");
+        msgList.add(
+          MessageModel(
+            type: msg['type'],
+            msg: msg['msg'],
+            sender: msg['sender'],
+          ),
+        );
+      });
     });
+  }
+
+  void sendMsg({required String msg, required String sender}) {
+    MessageModel messageModel = MessageModel(
+      type: "ownMsg",
+      msg: msg,
+      sender: sender,
+    );
+
+    msgList.add(messageModel);
+
+    socket!.emit("sendMsg", {"type": "ownMsg", "msg": msg, "sender": sender});
   }
 
   @override
@@ -49,18 +85,27 @@ class _GroupViewState extends State<GroupView> {
               children: [
                 Expanded(
                   child: TextFormField(
+                    controller: messageController,
                     decoration: InputDecoration(
                       hintText: "Type here.....",
                       border: OutlineInputBorder(
                         borderSide: BorderSide(width: 2),
                         borderRadius: BorderRadius.circular(8),
                       ),
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          if (messageController.text.trim().isNotEmpty) {
+                            sendMsg(
+                              msg: messageController.text,
+                              sender: widget.name,
+                            );
+                            messageController.clear();
+                          }
+                        },
+                        icon: Icon(Icons.send, color: Colors.teal),
+                      ),
                     ),
                   ),
-                ),
-                IconButton(
-                  onPressed: () {},
-                  icon: Icon(Icons.send, color: Colors.teal),
                 ),
               ],
             ),
